@@ -38,6 +38,24 @@ function hasVowel(s) { return s && s.vowel; }
 export function applyPronunciation(input, boundaryMode = "independent") {
   const units = input.map(x => ({ ...x }));
 
+  // A final consonant combines with a following ㅎ to form an aspirated onset.
+  // Complex codas retain the sonorant part where standard pronunciation requires it.
+  const CODA_BEFORE_H = {
+    "ㄱ": ["", "ㅋ"], "ㄺ": ["ㄹ", "ㅋ"],
+    "ㄷ": ["", "ㅌ"], "ㅅ": ["", "ㅌ"], "ㅆ": ["", "ㅌ"], "ㅊ": ["", "ㅌ"], "ㅌ": ["", "ㅌ"],
+    "ㅂ": ["", "ㅍ"], "ㄼ": ["ㄹ", "ㅍ"]
+  };
+  for (let i = 0; i < units.length - 1; i++) {
+    const a = units[i], b = units[i + 1];
+    if (!a.coda || b.onset !== "ㅎ") continue;
+    if (boundaryMode === "independent" && a.wordId !== b.wordId) continue;
+    const change = CODA_BEFORE_H[a.coda];
+    if (change) {
+      a.coda = change[0];
+      b.onset = change[1];
+    }
+  }
+
   // ㅎ coda aspiration before an obstruent.
   for (let i = 0; i < units.length - 1; i++) {
     const a = units[i], b = units[i + 1];
