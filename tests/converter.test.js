@@ -136,3 +136,35 @@ test("keeps the default pronunciation conversion available with dictionary disab
     "カンミニ"
   );
 });
+
+
+test("uses the Seoul katakana table for ㄷ-series ㅡ and ㅣ vowels", () => {
+  assert.equal(convert("드"), "トゥ");
+  assert.equal(convert("트"), "トゥ");
+  assert.equal(convert("어디든"), "オディドゥン");
+  assert.equal(convert("들었다면"), "トゥロッタミョン");
+});
+
+test("does not duplicate small tsu before a tense onset after a stop coda", () => {
+  assert.equal(convert("멋대로"), "モッテロ");
+  assert.equal(convert("이랬다"), "イレッタ");
+  assert.equal(convert("걷다"), "コッタ");
+  assert.equal(convert("엊그제"), "オックジェ");
+  assert.equal(convert("걷다", { final_style: "full" }), "コッタ");
+});
+
+test("aspirates a following ㅎ after final obstruents", () => {
+  assert.equal(convert("완벽한"), "ワンビョカン");
+  assert.equal(convert("박힌"), "パキン");
+  assert.equal(convert("갇혀"), "カテョ");
+  assert.equal(convert("못해"), "モテ");
+  assert.equal(convert("탁해진"), "タケジン");
+  assert.equal(convert("기막히게"), "キマキゲ");
+  assert.equal(convert("비슷해"), "ピステ");
+  assert.equal(convert("조립하지"), "チョリパジ");
+});
+
+test("preserves the sonorant in complex codas before ㅎ", () => {
+  assert.equal(convert("밝히다"), "パㇽキダ");
+  assert.equal(convert("넓히다"), "ノㇽピダ");
+});
