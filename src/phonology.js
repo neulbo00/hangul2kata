@@ -138,7 +138,9 @@ export function applyPronunciation(input, boundaryMode = "independent") {
     if (boundaryMode === "independent" && a.wordId !== b.wordId) continue;
 
     if (a.coda === "ㄴ" && b.onset === "ㄹ") {
-      if (!liquidizationExceptionWordIds.has(a.wordId)) {
+      if (liquidizationExceptionWordIds.has(a.wordId)) {
+        b.onset = "ㄴ";
+      } else {
         a.coda = "ㄹ";
         b.onset = "ㄹ";
       }
