@@ -41,9 +41,10 @@ export function applyPronunciation(input, boundaryMode = "independent") {
   // A final consonant combines with a following ㅎ to form an aspirated onset.
   // Complex codas retain the sonorant part where standard pronunciation requires it.
   const CODA_BEFORE_H = {
-    "ㄱ": ["", "ㅋ"], "ㄺ": ["ㄹ", "ㅋ"],
+    "ㄱ": ["", "ㅋ"], "ㄲ": ["", "ㅋ"], "ㅋ": ["", "ㅋ"], "ㄳ": ["", "ㅋ"], "ㄺ": ["ㄹ", "ㅋ"],
     "ㄷ": ["", "ㅌ"], "ㅅ": ["", "ㅌ"], "ㅆ": ["", "ㅌ"], "ㅊ": ["", "ㅌ"], "ㅌ": ["", "ㅌ"],
-    "ㅂ": ["", "ㅍ"], "ㄼ": ["ㄹ", "ㅍ"]
+    "ㅈ": ["", "ㅊ"], "ㄵ": ["ㄴ", "ㅊ"],
+    "ㅂ": ["", "ㅍ"], "ㅍ": ["", "ㅍ"], "ㅄ": ["", "ㅍ"], "ㄼ": ["ㄹ", "ㅍ"], "ㄿ": ["ㄹ", "ㅍ"]
   };
   for (let i = 0; i < units.length - 1; i++) {
     const a = units[i], b = units[i + 1];
