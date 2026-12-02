@@ -15,9 +15,12 @@ test("renders consonant-initial ㅖ with the e-row while keeping standalone 예"
   assert.equal(convert("예"), "イェ");
 });
 
-test("uses the correct ㅗ base for ㅙ and ㅚ while preserving ㅘ", () => {
+test("uses the ㅜ glide base for ㅙ and ㅚ while preserving the established ㄷ+ㅚ form", () => {
   assert.equal(convert("된"), "トェン");
-  assert.equal(convert("돼"), "トェ");
+  assert.equal(convert("돼"), "ツェ");
+  assert.equal(convert("꽤"), "クェ");
+  assert.equal(convert("쇠"), "スェ");
+  assert.equal(convert("획"), "フェㇰ");
   assert.equal(convert("봐"), "プァ");
   assert.equal(convert("줘"), "チュォ");
 });
