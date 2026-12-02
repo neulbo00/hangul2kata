@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { convert } from "../src/index.js";
+import { convert, normalizeSyllables } from "../src/index.js";
+
+function assertPronunciationPair(word, leftIndex, rightIndex, expectedCoda, expectedOnset) {
+  const syllables = normalizeSyllables(word).filter((unit) => unit.source);
+  assert.equal(syllables[leftIndex]?.coda, expectedCoda, word + ": coda at " + leftIndex);
+  assert.equal(syllables[rightIndex]?.onset, expectedOnset, word + ": onset at " + rightIndex);
+}
 
 test("preserves non-Hangul text and whitespace", () => {
   assert.equal(convert("Love 한글 123!"), "Love ハングㇽ 123!");
@@ -186,7 +192,13 @@ test("preserves the sonorant in complex codas before ㅎ", () => {
   assert.equal(convert("꽂히다"), "コチダ");
 });
 
-test("applies conservative liquid assimilation and nasalization before ㄹ within an eojeol", () => {
+test("applies Standard Pronunciation Rule 19 to ㄱ, ㅂ, ㅁ, and ㅇ before ㄹ", () => {
+  for (const word of ["막론", "석류", "국립"]) assertPronunciationPair(word, 0, 1, "ㅇ", "ㄴ");
+  for (const word of ["협력", "법리"]) assertPronunciationPair(word, 0, 1, "ㅁ", "ㄴ");
+  for (const word of ["담력", "침략"]) assertPronunciationPair(word, 0, 1, "ㅁ", "ㄴ");
+  for (const word of ["강릉", "항로"]) assertPronunciationPair(word, 0, 1, "ㅇ", "ㄴ");
+  assertPronunciationPair("대통령", 1, 2, "ㅇ", "ㄴ");
+
   assert.equal(convert("신라"), "シㇽラ");
   assert.equal(convert("난로"), "ナㇽロ");
   assert.equal(convert("막론"), "マンノン");
@@ -195,7 +207,48 @@ test("applies conservative liquid assimilation and nasalization before ㄹ withi
   assert.equal(convert("설날"), "ソㇽラㇽ");
 });
 
-test("does not apply liquid assimilation across whitespace in independent mode", () => {
+test("applies Standard Pronunciation Rule 20 liquidization in both directions", () => {
+  assertPronunciationPair("신라", 0, 1, "ㄹ", "ㄹ");
+  assertPronunciationPair("난로", 0, 1, "ㄹ", "ㄹ");
+  assertPronunciationPair("설날", 0, 1, "ㄹ", "ㄹ");
+});
+
+test("preserves all eleven listed Rule 20 lexical exceptions", () => {
+  const exceptions = [
+    "의견란", "임진란", "생산량", "결단력", "공권력", "동원령",
+    "상견례", "횡단로", "이원론", "입원료", "구근류"
+  ];
+  for (const word of exceptions) {
+    const syllables = normalizeSyllables(word).filter((unit) => unit.source);
+    const leftIndex = syllables.length - 2;
+    const rightIndex = syllables.length - 1;
+    assertPronunciationPair(word, leftIndex, rightIndex, "ㄴ", "ㄴ");
+  }
+});
+
+test("keeps listed liquidization exceptions when common particles or punctuation are attached", () => {
+  for (const [word, suffix] of [
+    ["의견란", "은"],
+    ["생산량", "이"],
+    ["상견례", "를"],
+    ["입원료", "에"]
+  ]) {
+    const combined = word + suffix;
+    assertPronunciationPair(combined, word.length - 2, word.length - 1, "ㄴ", "ㄴ");
+  }
+
+  for (const word of ["의견란,", "「생산량」", "상견례!"]) {
+    const syllables = normalizeSyllables(word).filter((unit) => unit.source);
+    assert.equal(syllables.at(-2).coda, "ㄴ", word + ": preceding coda");
+    assert.equal(syllables.at(-1).onset, "ㄴ", word + ": following onset");
+  }
+});
+
+test("does not generalize Rule 19 to ㄷ before ㄹ", () => {
+  assertPronunciationPair("걷리", 0, 1, "ㄷ", "ㄹ");
+});
+
+test("does not apply liquidization across whitespace in independent mode", () => {
   assert.equal(convert("신 라"), "シン ラ");
   assert.equal(convert("막 론"), "マㇰ ロン");
 });
