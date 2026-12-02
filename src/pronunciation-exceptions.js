@@ -1,6 +1,6 @@
 // Lexical exceptions to the general ㄴ+ㄹ -> ㄹ+ㄹ rule in
 // Korean Standard Pronunciation Rule 20. Keep these separate from user
-// katakana-reading dictionaries: these entries control pronunciation only.
+// katakana-reading dictionaries: keep pronunciation and perceptual kana overrides separate.
 // Per-word perceptual katakana overrides are separate from standard pronunciation rules.
 // The Korean pronunciation exception remains recorded in LIQUIDIZATION_EXCEPTIONS;
 // this map only controls the preferred katakana rendering for the listed lexical item.
