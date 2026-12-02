@@ -213,13 +213,6 @@ test("applies Standard Pronunciation Rule 20 liquidization in both directions", 
   assertPronunciationPair("설날", 0, 1, "ㄹ", "ㄹ");
 });
 
-test("applies the registered sensory katakana exception without changing standard pronunciation", () => {
-  assert.equal(convert("상견례"), "サンギョンレ");
-  assert.equal(convert("「상견례」"), "「サンギョンレ」");
-  assert.equal(convert("상견례를"), "サンギョンレルㇽ");
-  assert.equal(convert("상견례", { dictionary: { "상견례": "ユーザー辞書" } }), "ユーザー辞書");
-});
-
 test("preserves all eleven listed Rule 20 lexical exceptions", () => {
   const exceptions = [
     "의견란", "임진란", "생산량", "결단력", "공권력", "동원령",

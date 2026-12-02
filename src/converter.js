@@ -1,5 +1,4 @@
 import { normalizeSyllables } from "./phonology.js";
-import { getSensoryKatakanaException } from "./pronunciation-exceptions.js";
 
 const ROWS = {
   "ㄱ":["カ","ケ","コ","ク","キ"],"ㄲ":["カ","ケ","コ","ク","キ"],"ㄴ":["ナ","ネ","ノ","ヌ","ニ"],
@@ -172,11 +171,6 @@ export function getParticleVoicingContext(koreanName, suffix) {
 }
 
 function convertWord(word, dictionary, final_style, boundary_mode, initialPrevious = null) {
-  const sensoryException = getSensoryKatakanaException(word);
-  if (sensoryException && !Object.hasOwn(dictionary, sensoryException.word)) {
-    return sensoryException.prefix + sensoryException.reading +
-      convertPlain(sensoryException.suffix, final_style, boundary_mode);
-  }
   const keys = Object.keys(dictionary).filter(Boolean).sort((a, b) => b.length - a.length);
   if (!keys.length) return convertPlain(word, final_style, boundary_mode, initialPrevious);
 
