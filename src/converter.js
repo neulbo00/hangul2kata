@@ -33,7 +33,11 @@ const PALATAL_INDEX = {"ㅑ":0,"ㅒ":1,"ㅕ":2,"ㅛ":2,"ㅠ":3};
 const COMPOUND_SUFFIX = {"ㅘ":"ァ","ㅙ":"ェ","ㅚ":"ェ","ㅝ":"ォ","ㅞ":"ェ","ㅟ":"ィ","ㅢ":"ィ"};
 const COMPOUND_BASE_INDEX = {"ㅘ":3,"ㅙ":3,"ㅚ":3,"ㅝ":3,"ㅞ":3,"ㅟ":3,"ㅢ":3};
 // Keep the established ㄷ+ㅚ rendering (된 → トェン) while using the ㅜ glide base elsewhere.
-const COMPOUND_BASE_OVERRIDES = {"ㅚ":{"ㄷ":2}};
+const COMPOUND_BASE_OVERRIDES = {
+  "ㅙ":{"ㄷ":2,"ㄸ":2,"ㅌ":2},
+  "ㅞ":{"ㄷ":2,"ㄸ":2,"ㅌ":2},
+  "ㅚ":{"ㄷ":2,"ㄸ":2,"ㅌ":2}
+};
 const STANDALONE_VOWELS = {
   "ㅏ":"ア","ㅐ":"エ","ㅑ":"ヤ","ㅒ":"イェ","ㅓ":"オ","ㅔ":"エ","ㅕ":"ヨ","ㅖ":"イェ",
   "ㅗ":"オ","ㅘ":"ワ","ㅙ":"ウェ","ㅚ":"ウェ","ㅛ":"ヨ","ㅜ":"ウ","ㅝ":"ウォ","ㅞ":"ウェ",
