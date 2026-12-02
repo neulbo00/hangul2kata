@@ -1,6 +1,28 @@
 // Lexical exceptions to the general ㄴ+ㄹ -> ㄹ+ㄹ rule in
 // Korean Standard Pronunciation Rule 20. Keep these separate from user
 // katakana-reading dictionaries: these entries control pronunciation only.
+// Per-word perceptual katakana overrides are separate from standard pronunciation rules.
+// The Korean pronunciation exception remains recorded in LIQUIDIZATION_EXCEPTIONS;
+// this map only controls the preferred katakana rendering for the listed lexical item.
+const SENSORY_KATAKANA_EXCEPTIONS = new Map([
+  ["상견례", "サンギョンレ"]
+]);
+
+export function getSensoryKatakanaException(token) {
+  const leading = token.match(/^[\\p{P}\\p{S}]+/u)?.[0] ?? "";
+  const withoutLeading = token.slice(leading.length);
+  const trailing = withoutLeading.match(/[\\p{P}\\p{S}]+$/u)?.[0] ?? "";
+  const body = withoutLeading.slice(0, withoutLeading.length - trailing.length);
+
+  for (const [word, reading] of SENSORY_KATAKANA_EXCEPTIONS) {
+    if (!body.startsWith(word)) continue;
+    const suffix = body.slice(word.length);
+    if (suffix && !PARTICLE_SUFFIXES.includes(suffix)) continue;
+    return { word, reading, prefix: leading, suffix: suffix + trailing };
+  }
+  return null;
+}
+
 const LIQUIDIZATION_EXCEPTIONS = new Set([
   "의견란",
   "임진란",
