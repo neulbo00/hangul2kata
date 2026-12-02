@@ -31,7 +31,9 @@ const VOICED_PALATAL_ROWS = {
 const VOWEL_INDEX = {"ㅏ":0,"ㅐ":1,"ㅖ":1,"ㅓ":2,"ㅔ":1,"ㅗ":2,"ㅜ":3,"ㅡ":3,"ㅣ":4};
 const PALATAL_INDEX = {"ㅑ":0,"ㅒ":1,"ㅕ":2,"ㅛ":2,"ㅠ":3};
 const COMPOUND_SUFFIX = {"ㅘ":"ァ","ㅙ":"ェ","ㅚ":"ェ","ㅝ":"ォ","ㅞ":"ェ","ㅟ":"ィ","ㅢ":"ィ"};
-const COMPOUND_BASE_INDEX = {"ㅘ":3,"ㅙ":2,"ㅚ":2,"ㅝ":3,"ㅞ":3,"ㅟ":3,"ㅢ":3};
+const COMPOUND_BASE_INDEX = {"ㅘ":3,"ㅙ":3,"ㅚ":3,"ㅝ":3,"ㅞ":3,"ㅟ":3,"ㅢ":3};
+// Keep the established ㄷ+ㅚ rendering (된 → トェン) while using the ㅜ glide base elsewhere.
+const COMPOUND_BASE_OVERRIDES = {"ㅚ":{"ㄷ":2}};
 const STANDALONE_VOWELS = {
   "ㅏ":"ア","ㅐ":"エ","ㅑ":"ヤ","ㅒ":"イェ","ㅓ":"オ","ㅔ":"エ","ㅕ":"ヨ","ㅖ":"イェ",
   "ㅗ":"オ","ㅘ":"ワ","ㅙ":"ウェ","ㅚ":"ウェ","ㅛ":"ヨ","ㅜ":"ウ","ㅝ":"ウォ","ㅞ":"ウェ",
@@ -58,7 +60,8 @@ function renderOnset(unit, previous) {
 
   if (Object.hasOwn(COMPOUND_SUFFIX, unit.vowel)) {
     const row = voiced && VOICED_ROWS[unit.onset] ? VOICED_ROWS[unit.onset] : ROWS[unit.onset];
-    const base = row?.[COMPOUND_BASE_INDEX[unit.vowel]] ?? "";
+    const baseIndex = COMPOUND_BASE_OVERRIDES[unit.vowel]?.[unit.onset] ?? COMPOUND_BASE_INDEX[unit.vowel];
+    const base = row?.[baseIndex] ?? "";
     return (TENSE_ONSETS.has(unit.onset) && previous ? "ッ" : "") + base + COMPOUND_SUFFIX[unit.vowel];
   }
 
