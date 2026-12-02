@@ -185,3 +185,17 @@ test("preserves the sonorant in complex codas before ㅎ", () => {
   assert.equal(convert("앉히다"), "アンチダ");
   assert.equal(convert("꽂히다"), "コチダ");
 });
+
+test("applies conservative liquid assimilation and nasalization before ㄹ within an eojeol", () => {
+  assert.equal(convert("신라"), "シㇽラ");
+  assert.equal(convert("난로"), "ナㇽロ");
+  assert.equal(convert("막론"), "マンノン");
+  assert.equal(convert("협력"), "ヒョㇺニョㇰ");
+  assert.equal(convert("국립"), "クンニㇷ゚");
+  assert.equal(convert("설날"), "ソㇽラㇽ");
+});
+
+test("does not apply liquid assimilation across whitespace in independent mode", () => {
+  assert.equal(convert("신 라"), "シン ラ");
+  assert.equal(convert("막 론"), "マㇰ ロン");
+});
