@@ -82,7 +82,9 @@ export function applyPronunciation(input, boundaryMode = "independent") {
         b.onset = complex[0];
       } else {
         a.coda = complex[0];
-        b.onset = complex[1];
+        b.onset = (complex[1] === "ㄷ" && ["ㅣ","ㅑ","ㅕ","ㅛ","ㅠ"].includes(b.vowel)) ? "ㅈ"
+          : (complex[1] === "ㅌ" && ["ㅣ","ㅑ","ㅕ","ㅛ","ㅠ"].includes(b.vowel)) ? "ㅊ"
+          : complex[1];
       }
       continue;
     }
@@ -91,7 +93,9 @@ export function applyPronunciation(input, boundaryMode = "independent") {
       continue;
     }
     if (LIAISON_CODAS.has(a.coda)) {
-      b.onset = a.coda;
+      b.onset = a.coda === "ㄷ" && ["ㅣ","ㅑ","ㅕ","ㅛ","ㅠ"].includes(b.vowel) ? "ㅈ"
+        : a.coda === "ㅌ" && ["ㅣ","ㅑ","ㅕ","ㅛ","ㅠ"].includes(b.vowel) ? "ㅊ"
+        : a.coda;
       a.coda = "";
     }
   }
