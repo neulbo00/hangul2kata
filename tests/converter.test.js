@@ -10,6 +10,11 @@ test("converts basic Hangul syllables", () => {
   assert.equal(convert("가나다"), "カナダ");
 });
 
+test("renders consonant-initial ㅖ with the e-row while keeping standalone 예", () => {
+  assert.equal(convert("계속"), "ケソㇰ");
+  assert.equal(convert("예"), "イェ");
+});
+
 test("uses the correct ㅗ base for ㅙ and ㅚ while preserving ㅘ", () => {
   assert.equal(convert("된"), "トェン");
   assert.equal(convert("돼"), "トェ");
