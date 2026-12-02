@@ -1,3 +1,5 @@
+import { isLiquidizationException } from "./pronunciation-exceptions.js";
+
 const ONSET = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
 const VOWEL = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
 const CODA = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
@@ -115,29 +117,41 @@ export function applyPronunciation(input, boundaryMode = "independent") {
     if (unit.coda) unit.coda = SIMPLE_CODA[unit.coda] ?? unit.coda;
   }
 
-  // Liquid assimilation and nasalization before ㄹ within one eojeol.
-  // ㄱ/ㄷ/ㅂ + ㄹ -> ㅇ/ㄴ/ㅁ + ㄴ (e.g. 막론, 협력).
-  // ㄴ + ㄹ and ㄹ + ㄴ -> ㄹ + ㄹ (e.g. 신라, 난로).
-  // Keep this pass inside the current word boundary; do not infer cross-word sandhi.
+  // Standard Korean pronunciation rules 19 and 20, limited to known lexical exceptions.
+  // Rule 19: ㅁ/ㅇ + ㄹ -> ㅁ/ㅇ + ㄴ; ㄱ/ㅂ + ㄹ -> ㅇ/ㅁ + ㄴ.
+  // ㄱ/ㅂ first change the following ㄹ to ㄴ; the nasal-assimilation pass below
+  // then changes the preceding coda, preserving the standard rule order.
+  // Rule 20: ㄴ + ㄹ and ㄹ + ㄴ generally become ㄹ + ㄹ, except listed lexical forms.
+  // Rule 19 does not include ㄷ. Whitespace boundaries remain independent by default.
+  const wordTextById = new Map();
+  for (const unit of input) {
+    if (unit.wordId === undefined) continue;
+    wordTextById.set(unit.wordId, (wordTextById.get(unit.wordId) ?? "") + (unit.source ?? unit.raw ?? ""));
+  }
+  const liquidizationExceptionWordIds = new Set(
+    [...wordTextById].filter(([, word]) => isLiquidizationException(word)).map(([wordId]) => wordId)
+  );
+
   for (let i = 0; i < units.length - 1; i++) {
     const a = units[i], b = units[i + 1];
     if (!a.coda || !b.onset) continue;
     if (boundaryMode === "independent" && a.wordId !== b.wordId) continue;
 
-    if (b.onset === "ㄹ" && ["ㄱ", "ㄷ", "ㅂ"].includes(a.coda)) {
-      a.coda = a.coda === "ㄱ" ? "ㅇ" : a.coda === "ㄷ" ? "ㄴ" : "ㅁ";
-      b.onset = "ㄴ";
-      continue;
-    }
-
     if (a.coda === "ㄴ" && b.onset === "ㄹ") {
-      a.coda = "ㄹ";
-      b.onset = "ㄹ";
+      if (!liquidizationExceptionWordIds.has(a.wordId)) {
+        a.coda = "ㄹ";
+        b.onset = "ㄹ";
+      }
       continue;
     }
 
     if (a.coda === "ㄹ" && b.onset === "ㄴ") {
       b.onset = "ㄹ";
+      continue;
+    }
+
+    if (b.onset === "ㄹ" && ["ㄱ", "ㅂ", "ㅁ", "ㅇ"].includes(a.coda)) {
+      b.onset = "ㄴ";
     }
   }
 
