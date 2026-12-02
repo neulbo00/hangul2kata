@@ -10,6 +10,13 @@ test("converts basic Hangul syllables", () => {
   assert.equal(convert("가나다"), "カナダ");
 });
 
+test("uses the correct ㅗ base for ㅚ and related compound vowels", () => {
+  assert.equal(convert("된"), "トェン");
+  assert.equal(convert("돼"), "トェ");
+  assert.equal(convert("봐"), "ポァ");
+  assert.equal(convert("줘"), "チュォ");
+});
+
 test("uses small coda characters by default", () => {
   assert.equal(convert("각"), "カㇰ");
 });
