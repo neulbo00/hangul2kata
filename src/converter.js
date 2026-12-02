@@ -10,18 +10,18 @@ const ROWS = {
   "ㅎ":["ハ","ヘ","ホ","フ","ヒ"]
 };
 const VOICED_ROWS = {
-  "ㄱ":["ガ","ゲ","ゴ","グ","ギ"],"ㄷ":["ダ","デ","ド","ヅ","ヂ"],
+  "ㄱ":["ガ","ゲ","ゴ","グ","ギ"],"ㄷ":["ダ","デ","ド","ドゥ","ディ"],
   "ㅂ":["バ","ベ","ボ","ブ","ビ"],"ㅈ":["ジャ","ジェ","ジョ","ジュ","ジ"]
 };
 const PALATAL_ROWS = {
   "ㄱ":["キャ","キェ","キョ","キュ"],"ㄲ":["キャ","キェ","キョ","キュ"],
-  "ㄴ":["ニャ","ニェ","ニョ","ニュ"],"ㄷ":["チャ","チェ","チョ","チュ"],
-  "ㄸ":["チャ","チェ","チョ","チュ"],"ㄹ":["リャ","リェ","リョ","リュ"],
+  "ㄴ":["ニャ","ニェ","ニョ","ニュ"],"ㄷ":["デャ","ディェ","デョ","デュ"],
+  "ㄸ":["テャ","ティェ","テョ","テュ"],"ㄹ":["リャ","リェ","リョ","リュ"],
   "ㅁ":["ミャ","ミェ","ミョ","ミュ"],"ㅂ":["ピャ","ピェ","ピョ","ピュ"],
   "ㅃ":["ピャ","ピェ","ピョ","ピュ"],"ㅅ":["シャ","シェ","ショ","シュ"],
   "ㅆ":["シャ","シェ","ショ","シュ"],"ㅈ":["チャ","チェ","チョ","チュ"],
   "ㅉ":["チャ","チェ","チョ","チュ"],"ㅊ":["チャ","チェ","チョ","チュ"],
-  "ㅋ":["キャ","キェ","キョ","キュ"],"ㅌ":["チャ","チェ","チョ","チュ"],
+  "ㅋ":["キャ","キェ","キョ","キュ"],"ㅌ":["テャ","ティェ","テョ","テュ"],
   "ㅍ":["ピャ","ピェ","ピョ","ピュ"],"ㅎ":["ヒャ","ヒェ","ヒョ","ヒュ"]
 };
 const VOICED_PALATAL_ROWS = {
@@ -44,7 +44,7 @@ const CODA_FULL = {"ㄱ":"ク","ㄴ":"ン","ㄷ":"ッ","ㄹ":"ル","ㅁ":"ム","
 const VOICING_CODAS = new Set(["","ㄴ","ㄹ","ㅁ","ㅇ"]);
 const TENSE_ONSETS = new Set(["ㄲ","ㄸ","ㅃ","ㅆ","ㅉ"]);
 
-function renderOnset(unit, previous) {
+function renderOnset(unit, previous, previousCodaAlreadySmallTsu = false) {
   // Initial ㅇ is a silent placeholder. A coda ㅇ is rendered separately as ン.
   if (unit.onset === "ㅇ") {
     return STANDALONE_VOWELS[unit.vowel] ?? "";
@@ -55,19 +55,19 @@ function renderOnset(unit, previous) {
     const palatal = voiced && VOICED_PALATAL_ROWS[unit.onset]
       ? VOICED_PALATAL_ROWS[unit.onset]
       : PALATAL_ROWS[unit.onset];
-    if (palatal) return (TENSE_ONSETS.has(unit.onset) && previous ? "ッ" : "") + palatal[PALATAL_INDEX[unit.vowel]];
+    if (palatal) return (TENSE_ONSETS.has(unit.onset) && previous && !previousCodaAlreadySmallTsu ? "ッ" : "") + palatal[PALATAL_INDEX[unit.vowel]];
   }
 
   if (Object.hasOwn(COMPOUND_SUFFIX, unit.vowel)) {
     const row = voiced && VOICED_ROWS[unit.onset] ? VOICED_ROWS[unit.onset] : ROWS[unit.onset];
     const baseIndex = COMPOUND_BASE_OVERRIDES[unit.vowel]?.[unit.onset] ?? COMPOUND_BASE_INDEX[unit.vowel];
     const base = row?.[baseIndex] ?? "";
-    return (TENSE_ONSETS.has(unit.onset) && previous ? "ッ" : "") + base + COMPOUND_SUFFIX[unit.vowel];
+    return (TENSE_ONSETS.has(unit.onset) && previous && !previousCodaAlreadySmallTsu ? "ッ" : "") + base + COMPOUND_SUFFIX[unit.vowel];
   }
 
   const index = VOWEL_INDEX[unit.vowel];
   if (index === undefined) return "";
-  if (TENSE_ONSETS.has(unit.onset) && previous) return "ッ" + (ROWS[unit.onset]?.[index] ?? "");
+  if (TENSE_ONSETS.has(unit.onset) && previous && !previousCodaAlreadySmallTsu) return "ッ" + (ROWS[unit.onset]?.[index] ?? "");
   const row = voiced && VOICED_ROWS[unit.onset] ? VOICED_ROWS[unit.onset] : ROWS[unit.onset];
   return row?.[index] ?? "";
 }
@@ -77,8 +77,9 @@ function convertPlain(text, final_style, boundary_mode, initialPrevious = null) 
   let previous = initialPrevious;
   return units.map(unit => {
     if (unit.raw !== undefined) { previous = null; return unit.raw; }
-    const onset = renderOnset(unit, previous);
     const table = final_style === "full" ? CODA_FULL : CODA_SMALL;
+    const previousCoda = previous?.coda ? (table[previous.coda] ?? "") : "";
+    const onset = renderOnset(unit, previous, previousCoda === "ッ");
     const coda = unit.coda ? (table[unit.coda] ?? "") : "";
     previous = unit;
     return onset + coda;
