@@ -196,7 +196,8 @@ test("applies Standard Pronunciation Rule 19 to ㄱ, ㅂ, ㅁ, and ㅇ before �
   for (const word of ["막론", "석류", "국립"]) assertPronunciationPair(word, 0, 1, "ㅇ", "ㄴ");
   for (const word of ["협력", "법리"]) assertPronunciationPair(word, 0, 1, "ㅁ", "ㄴ");
   for (const word of ["담력", "침략"]) assertPronunciationPair(word, 0, 1, "ㅁ", "ㄴ");
-  for (const word of ["강릉", "항로", "대통령"]) assertPronunciationPair(word, 0, 1, "ㅇ", "ㄴ");
+  for (const word of ["강릉", "항로"]) assertPronunciationPair(word, 0, 1, "ㅇ", "ㄴ");
+  assertPronunciationPair("대통령", 1, 2, "ㅇ", "ㄴ");
 
   assert.equal(convert("신라"), "シㇽラ");
   assert.equal(convert("난로"), "ナㇽロ");
