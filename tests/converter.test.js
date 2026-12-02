@@ -170,4 +170,6 @@ test("aspirates a following ㅎ after final obstruents", () => {
 test("preserves the sonorant in complex codas before ㅎ", () => {
   assert.equal(convert("밝히다"), "パㇽキダ");
   assert.equal(convert("넓히다"), "ノㇽピダ");
+  assert.equal(convert("앉히다"), "アンチダ");
+  assert.equal(convert("꽂히다"), "コチダ");
 });
