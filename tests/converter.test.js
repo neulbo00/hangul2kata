@@ -142,6 +142,8 @@ test("uses the Seoul katakana table for ㄷ-series ㅡ and ㅣ vowels", () => {
   assert.equal(convert("드"), "トゥ");
   assert.equal(convert("트"), "トゥ");
   assert.equal(convert("어디든"), "オディドゥン");
+  assert.equal(convert("굳이"), "クジ");
+  assert.equal(convert("밭이"), "パチ");
   assert.equal(convert("들었다면"), "トゥロッタミョン");
 });
 
