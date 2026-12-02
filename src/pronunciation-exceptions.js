@@ -9,9 +9,9 @@ const SENSORY_KATAKANA_EXCEPTIONS = new Map([
 ]);
 
 export function getSensoryKatakanaException(token) {
-  const leading = token.match(/^[\\p{P}\\p{S}]+/u)?.[0] ?? "";
+  const leading = token.match(/^[\p{P}\p{S}]+/u)?.[0] ?? "";
   const withoutLeading = token.slice(leading.length);
-  const trailing = withoutLeading.match(/[\\p{P}\\p{S}]+$/u)?.[0] ?? "";
+  const trailing = withoutLeading.match(/[\p{P}\p{S}]+$/u)?.[0] ?? "";
   const body = withoutLeading.slice(0, withoutLeading.length - trailing.length);
 
   for (const [word, reading] of SENSORY_KATAKANA_EXCEPTIONS) {
