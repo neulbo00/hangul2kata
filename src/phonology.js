@@ -115,6 +115,32 @@ export function applyPronunciation(input, boundaryMode = "independent") {
     if (unit.coda) unit.coda = SIMPLE_CODA[unit.coda] ?? unit.coda;
   }
 
+  // Liquid assimilation and nasalization before ㄹ within one eojeol.
+  // ㄱ/ㄷ/ㅂ + ㄹ -> ㅇ/ㄴ/ㅁ + ㄴ (e.g. 막론, 협력).
+  // ㄴ + ㄹ and ㄹ + ㄴ -> ㄹ + ㄹ (e.g. 신라, 난로).
+  // Keep this pass inside the current word boundary; do not infer cross-word sandhi.
+  for (let i = 0; i < units.length - 1; i++) {
+    const a = units[i], b = units[i + 1];
+    if (!a.coda || !b.onset) continue;
+    if (boundaryMode === "independent" && a.wordId !== b.wordId) continue;
+
+    if (b.onset === "ㄹ" && ["ㄱ", "ㄷ", "ㅂ"].includes(a.coda)) {
+      a.coda = a.coda === "ㄱ" ? "ㅇ" : a.coda === "ㄷ" ? "ㄴ" : "ㅁ";
+      b.onset = "ㄴ";
+      continue;
+    }
+
+    if (a.coda === "ㄴ" && b.onset === "ㄹ") {
+      a.coda = "ㄹ";
+      b.onset = "ㄹ";
+      continue;
+    }
+
+    if (a.coda === "ㄹ" && b.onset === "ㄴ") {
+      b.onset = "ㄹ";
+    }
+  }
+
   // Nasal assimilation: ㄱ/ㄷ/ㅂ + ㄴ/ㅁ.
   for (let i = 0; i < units.length - 1; i++) {
     const a = units[i], b = units[i + 1];
