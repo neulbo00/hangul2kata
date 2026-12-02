@@ -31,6 +31,7 @@ const VOICED_PALATAL_ROWS = {
 const VOWEL_INDEX = {"ㅏ":0,"ㅐ":1,"ㅓ":2,"ㅔ":1,"ㅗ":2,"ㅜ":3,"ㅡ":3,"ㅣ":4};
 const PALATAL_INDEX = {"ㅑ":0,"ㅒ":1,"ㅕ":2,"ㅖ":1,"ㅛ":2,"ㅠ":3};
 const COMPOUND_SUFFIX = {"ㅘ":"ァ","ㅙ":"ェ","ㅚ":"ェ","ㅝ":"ォ","ㅞ":"ェ","ㅟ":"ィ","ㅢ":"ィ"};
+const COMPOUND_BASE_INDEX = {"ㅘ":2,"ㅙ":2,"ㅚ":2,"ㅝ":3,"ㅞ":3,"ㅟ":3,"ㅢ":3};
 const STANDALONE_VOWELS = {
   "ㅏ":"ア","ㅐ":"エ","ㅑ":"ヤ","ㅒ":"イェ","ㅓ":"オ","ㅔ":"エ","ㅕ":"ヨ","ㅖ":"イェ",
   "ㅗ":"オ","ㅘ":"ワ","ㅙ":"ウェ","ㅚ":"ウェ","ㅛ":"ヨ","ㅜ":"ウ","ㅝ":"ウォ","ㅞ":"ウェ",
@@ -57,8 +58,8 @@ function renderOnset(unit, previous) {
 
   if (Object.hasOwn(COMPOUND_SUFFIX, unit.vowel)) {
     const row = voiced && VOICED_ROWS[unit.onset] ? VOICED_ROWS[unit.onset] : ROWS[unit.onset];
-    const uRow = row?.[3] ?? "";
-    return (TENSE_ONSETS.has(unit.onset) && previous ? "ッ" : "") + uRow + COMPOUND_SUFFIX[unit.vowel];
+    const base = row?.[COMPOUND_BASE_INDEX[unit.vowel]] ?? "";
+    return (TENSE_ONSETS.has(unit.onset) && previous ? "ッ" : "") + base + COMPOUND_SUFFIX[unit.vowel];
   }
 
   const index = VOWEL_INDEX[unit.vowel];
