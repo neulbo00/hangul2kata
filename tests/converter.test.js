@@ -159,12 +159,24 @@ test("does not duplicate small tsu before a tense onset after a stop coda", () =
 test("aspirates a following ㅎ after final obstruents", () => {
   assert.equal(convert("완벽한"), "ワンビョカン");
   assert.equal(convert("박힌"), "パキン");
-  assert.equal(convert("갇혀"), "カテョ");
+  assert.equal(convert("갇혀"), "カチョ");
   assert.equal(convert("못해"), "モテ");
   assert.equal(convert("탁해진"), "タケジン");
   assert.equal(convert("기막히게"), "キマキゲ");
   assert.equal(convert("비슷해"), "ピステ");
   assert.equal(convert("조립하지"), "チョリパジ");
+});
+
+test("palatalizes ㄷ+ㅎ before 히 and recognized -혀 contractions without changing 맏형", () => {
+  assert.equal(convert("닫히다"), "タチダ");
+  assert.equal(convert("갇히다"), "カチダ");
+  assert.equal(convert("굳히다"), "クチダ");
+  assert.equal(convert("묻히다"), "ムチダ");
+  assert.equal(convert("닫혀"), "タチョ");
+  assert.equal(convert("갇혀"), "カチョ");
+  assert.equal(convert("굳혀"), "クチョ");
+  assert.equal(convert("묻혀"), "ムチョ");
+  assert.equal(convert("맏형"), "マテョン");
 });
 
 test("preserves the sonorant in complex codas before ㅎ", () => {

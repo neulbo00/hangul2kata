@@ -46,14 +46,23 @@ export function applyPronunciation(input, boundaryMode = "independent") {
     "ㅈ": ["", "ㅊ"], "ㄵ": ["ㄴ", "ㅊ"],
     "ㅂ": ["", "ㅍ"], "ㅍ": ["", "ㅍ"], "ㅄ": ["", "ㅍ"], "ㄼ": ["ㄹ", "ㅍ"], "ㄿ": ["ㄹ", "ㅍ"]
   };
+  const PALATALIZED_HYE0_FORMS = new Set(["갇혀", "닫혀", "묻혀", "굳혀", "받혀", "걷혀"]);
   for (let i = 0; i < units.length - 1; i++) {
     const a = units[i], b = units[i + 1];
     if (!a.coda || b.onset !== "ㅎ") continue;
     if (boundaryMode === "independent" && a.wordId !== b.wordId) continue;
-    const change = CODA_BEFORE_H[a.coda];
+    const originalCoda = a.coda;
+    const change = CODA_BEFORE_H[originalCoda];
     if (change) {
       a.coda = change[0];
       b.onset = change[1];
+      // ㄷ + 히 is pronounced 치 after aspiration and palatalization.
+      if (originalCoda === "ㄷ" && b.vowel === "ㅣ") b.onset = "ㅊ";
+      // In common -히어 contractions, ㄷ+ㅎ+ㅕ is also realized as ㅊ+ㅕ.
+      // Keep this morphology-sensitive rule lexical so 맏형 remains [마텽].
+      if (originalCoda === "ㄷ" && b.vowel === "ㅕ" && PALATALIZED_HYE0_FORMS.has(a.source + b.source)) {
+        b.onset = "ㅊ";
+      }
     }
   }
 
